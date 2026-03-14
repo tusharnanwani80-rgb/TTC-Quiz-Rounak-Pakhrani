@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTC Quiz – English</title>
+ 
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+ 
+<style>
+:root {
+  --blue:   #4361EE;
+  --orange: #FF6B35;
+  --lime:   #C8FF00;
+  --pink:   #FF3D8A;
+  --white:  #FFFFFF;
+  --off:    #F5F4FF;
+  --dark:   #111118;
+  --grey:   #6B6B80;
+  --light:  #EDEDF7;
+  --green:  #25D366;
+}
+ 
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--off);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent, transparent 18px,
+    rgba(67,97,238,0.045) 18px, rgba(67,97,238,0.045) 19px
+  );
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+}
+ 
+.app { width: 430px; max-width: 95vw; }
+ 
+/* ── Screens ── */
+.screen { display: none; }
+.screen.active {
+  display: block;
+  animation: popIn 0.42s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92) translateY(18px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+ 
+/* ── Card ── */
+.card {
+  background: var(--white);
+  border: 3px solid var(--dark);
+  border-radius: 24px;
+  padding: 32px 28px;
+  box-shadow: 8px 8px 0px var(--dark);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--blue), var(--pink), var(--orange), var(--lime));
+}
+ 
+/* ── Logo ── */
+.logo {
+  width: 72px; height: 72px;
+  object-fit: contain;
+  border-radius: 50%;
+  border: 3px solid var(--dark);
+  box-shadow: 3px 3px 0 var(--dark);
+  margin-bottom: 14px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+ 
+/* ── Chip ── */
+.chip {
+  display: inline-block;
+  background: var(--lime);
+  color: var(--dark);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 50px;
+  border: 2px solid var(--dark);
+  box-shadow: 2px 2px 0 var(--dark);
+  margin-bottom: 14px;
+}
+ 
+/* ── Type ── */
+h2 {
+  font-family: 'Righteous', cursive;
+  font-size: 28px;
+  color: var(--dark);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+p.sub { font-size: 14px; color: var(--grey); font-weight: 500; margin-bottom: 20px; }
+ 
+/* ── Input ── */
+.input-field {
+  width: 100%;
+  padding: 13px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 700;
+  color: var(--dark);
+  background: var(--off);
+  border: 2.5px solid var(--dark);
+  border-radius: 14px;
+  outline: none;
+  box-shadow: 3px 3px 0 var(--dark);
+  transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s;
+  margin-bottom: 18px;
+}
+.input-field:focus {
+  box-shadow: 3px 3px 0 var(--blue);
+  border-color: var(--blue);
+  transform: translate(-1px,-1px);
+}
+.input-field::placeholder { color: #aaa; font-weight: 500; }
+ 
+/* ── Buttons ── */
+.btn {
+  display: inline-block;
+  width: 100%;
+  padding: 14px 22px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 800;
+  border: 2.5px solid var(--dark);
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+  transition: transform 0.12s, box-shadow 0.12s;
+  box-shadow: 4px 4px 0 var(--dark);
+  margin-top: 10px;
+}
+.btn:hover  { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--dark); }
+.btn:active { transform: translate(2px,2px);   box-shadow: 2px 2px 0 var(--dark); }
+ 
+.btn-blue   { background: var(--blue);   color: white; }
+.btn-lime   { background: var(--lime);   color: var(--dark); }
+.btn-pink   { background: var(--pink);   color: white; position: relative; overflow: hidden; }
+.btn-green  { background: var(--green);  color: white; }
+.btn-ghost  {
+  background: transparent; color: var(--grey);
+  border-color: var(--light); box-shadow: 4px 4px 0 var(--light);
+}
+.btn-ghost:hover { border-color: var(--dark); color: var(--dark); box-shadow: 4px 4px 0 var(--dark); }
+ 
+/* ── Info pills ── */
+.info-strip {
+  display: flex; flex-wrap: wrap;
+  justify-content: center; gap: 8px;
+  margin: 16px 0 22px;
+}
+.info-pill {
+  background: var(--off); border: 2px solid var(--dark);
+  border-radius: 50px; padding: 5px 14px;
+  font-size: 12px; font-weight: 700;
+  color: var(--dark); box-shadow: 2px 2px 0 var(--dark);
+}
+ 
+/* ── Progress ── */
+.progress-wrap { margin-bottom: 22px; }
+.progress-meta {
+  display: flex; justify-content: space-between;
+  font-size: 12px; font-weight: 800;
+  color: var(--dark); margin-bottom: 8px;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.progress-track {
+  height: 10px; background: var(--light);
+  border-radius: 50px; border: 2px solid var(--dark); overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--pink));
+  border-radius: 50px; width: 0%;
+  transition: width 0.5s cubic-bezier(.34,1.2,.64,1);
+}
+ 
+/* ── Question ── */
+.question-text {
+  font-family: 'Righteous', cursive;
+  font-size: 18px; color: var(--dark);
+  line-height: 1.5; margin-bottom: 20px;
+  min-height: 60px; text-align: left;
+}
+ 
+/* ── Options ── */
+.options-grid { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+ 
+.option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px;
+  background: var(--white);
+  border: 2.5px solid var(--dark); border-radius: 14px;
+  cursor: pointer; font-size: 13px; font-weight: 700; color: var(--dark);
+  box-shadow: 3px 3px 0 var(--dark);
+  transition: transform 0.12s, box-shadow 0.12s, background 0.15s, border-color 0.15s;
+  animation: slideIn 0.3s cubic-bezier(.34,1.3,.64,1) backwards;
+  line-height: 1.4;
+}
+.option:nth-child(1) { animation-delay: 0.05s; }
+.option:nth-child(2) { animation-delay: 0.10s; }
+.option:nth-child(3) { animation-delay: 0.15s; }
+.option:nth-child(4) { animation-delay: 0.20s; }
+ 
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+ 
+.option:hover {
+  transform: translate(-2px,-2px);
+  box-shadow: 5px 5px 0 var(--blue);
+  border-color: var(--blue); background: #F0F3FF;
+}
+.option-letter {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: var(--off); border: 2px solid var(--dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; flex-shrink: 0;
+  font-family: 'Righteous', cursive;
+  transition: background 0.15s, border-color 0.15s;
+}
+.option.correct {
+  background: #EAFFDA; border-color: #3DB838;
+  box-shadow: 3px 3px 0 #3DB838; transform: none;
+}
+.option.correct .option-letter { background: #3DB838; border-color: #3DB838; color: white; }
+.option.wrong {
+  background: #FFEAEA; border-color: var(--pink);
+  box-shadow: 3px 3px 0 var(--pink); transform: none;
+}
+.option.wrong .option-letter { background: var(--pink); border-color: var(--pink); color: white; }
+ 
+/* ── Explanation ── */
+.expl-box {
+  display: none; margin-top: 16px;
+  background: #FFFBE6; border: 2.5px solid var(--orange);
+  border-radius: 14px; padding: 13px 16px;
+  font-size: 13px; font-weight: 600; color: #6B4500;
+  text-align: left; line-height: 1.6;
+  box-shadow: 3px 3px 0 var(--orange);
+}
+.expl-box.show { display: block; animation: popIn 0.3s cubic-bezier(.34,1.3,.64,1); }
+.expl-tag {
+  font-family: 'Righteous', cursive; color: var(--orange);
+  font-size: 11px; letter-spacing: 1.5px;
+  text-transform: uppercase; display: block; margin-bottom: 4px;
+}
+ 
+/* ── Score ── */
+.score-block { margin: 10px 0 18px; }
+.score-number {
+  font-family: 'Righteous', cursive; font-size: 76px;
+  color: var(--blue); line-height: 1;
+  text-shadow: 4px 4px 0 var(--dark);
+}
+.score-denom { font-size: 20px; font-weight: 800; color: var(--grey); }
+.score-pct {
+  display: inline-block; margin-top: 6px;
+  font-size: 13px; font-weight: 800;
+  padding: 4px 16px; border-radius: 50px;
+  border: 2px solid var(--dark); box-shadow: 2px 2px 0 var(--dark);
+}
+ 
+/* ── Feedback box ── */
+.fb-box {
+  background: var(--off); border: 2.5px solid var(--dark);
+  border-radius: 16px; padding: 16px; margin: 14px 0;
+  box-shadow: 4px 4px 0 var(--dark); text-align: left;
+}
+.fb-box .fb-emoji { font-size: 28px; margin-bottom: 6px; display: block; }
+.fb-box strong {
+  font-family: 'Righteous', cursive; font-size: 18px;
+  color: var(--dark); display: block; margin-bottom: 4px;
+}
+.fb-box p { font-size: 13px; color: var(--grey); margin: 0; font-weight: 600; line-height: 1.5; }
+ 
+/* ── Divider ── */
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 22px 0; color: var(--grey);
+  font-size: 11px; font-weight: 800;
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 2px;
+  background: var(--light); border-radius: 2px;
+}
+ 
+/* ── Reviews head ── */
+.rev-head { margin-bottom: 16px; }
+.rev-head .r-emoji { font-size: 28px; margin-bottom: 8px; }
+.rev-head h3 { font-family: 'Righteous', cursive; font-size: 22px; color: var(--dark); margin-bottom: 4px; }
+.rev-head p { font-size: 12px; font-weight: 600; color: var(--grey); }
+ 
+/* ── Burst particles ── */
+.sburst {
+  position: absolute; font-size: 14px;
+  pointer-events: none;
+  animation: burstAnim 750ms forwards;
+}
+@keyframes burstAnim {
+  0%   { opacity: 1; transform: translate(0,0) scale(1.3) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--bx),var(--by)) scale(0) rotate(180deg); }
+}
+ 
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+ 
+<div class="app">
+ 
+  <!-- ══ NAME ══ -->
+  <div id="nameScreen" class="screen active">
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;">
+      <img src="https://i.ibb.co/dsBdtCwK/Ttc-logo.png" class="logo" alt="TTC">
+      <div class="chip">✦ TTC Wardha</div>
+      <h2>Hey there!<br>What's your name?</h2>
+      <p class="sub">Enter your name to start the quiz 🎯</p>
+      <input id="username" class="input-field" type="text"
+        placeholder="Your full name..." autocomplete="off">
+      <button class="btn btn-blue" onclick="startWelcome()">Continue →</button>
+    </div>
+  </div>
+ 
+  <!-- ══ WELCOME ══ -->
+  <div id="welcomeScreen" class="screen">
+    <div class="card">
+      <img src="https://i.ibb.co/dsBdtCwK/Ttc-logo.png" class="logo" alt="TTC">
+      <div class="chip">✦ You're up!</div>
+      <h2 id="welcomeText"></h2>
+      <p class="sub">Ready to prove yourself? 💪</p>
+      <div class="info-strip">
+        <div class="info-pill">📖 English – Combined</div>
+        <div class="info-pill">60 Questions</div>
+        <div class="info-pill">🏆 Scored</div>
+        <div class="info-pill">⏱ Self-paced</div>
+      </div>
+      <button class="btn btn-blue" onclick="startQuiz()">Start Quiz 🚀</button>
+    </div>
+  </div>
+ 
+  <!-- ══ QUIZ ══ -->
+  <div id="quizScreen" class="screen">
+    <div class="card">
+      <img src="https://i.ibb.co/dsBdtCwK/Ttc-logo.png" class="logo" alt="TTC">
+ 
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="qCounter">Q 1 / 60</span>
+          <span id="qScore">Score: 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+      </div>
+ 
+      <p class="question-text" id="question"></p>
+      <div class="options-grid" id="options"></div>
+ 
+      <div class="expl-box" id="explBox">
+        <span class="expl-tag">💡 Explanation</span>
+        <span id="explText"></span>
+      </div>
+ 
+      <br>
+      <button id="nextBtn" class="btn btn-blue hidden" onclick="nextQuestion()">
+        Next Question →
+      </button>
+    </div>
+  </div>
+ 
+  <!-- ══ RESULT ══ -->
+  <div id="resultScreen" class="screen">
+    <div class="card">
+      <img src="https://i.ibb.co/dsBdtCwK/Ttc-logo.png" class="logo" alt="TTC">
+      <div class="chip" id="resultChip">✦ Quiz Done!</div>
+ 
+      <div class="score-block">
+        <div>
+          <span class="score-number" id="scoreNum">0</span>
+          <span class="score-denom" id="scoreDenom">/60</span>
+        </div>
+        <div class="score-pct" id="scorePct">0%</div>
+      </div>
+ 
+      <div class="fb-box">
+        <span class="fb-emoji" id="fbEmoji"></span>
+        <strong id="fbTitle"></strong>
+        <p id="fbMsg"></p>
+      </div>
+ 
+      <button class="btn btn-green"  onclick="shareWhatsApp()">📤 Share on WhatsApp</button>
+      <button id="ratingBtn" class="btn btn-pink">⭐ Rate Us on Google</button>
+      <button class="btn btn-ghost"  onclick="restartQuiz()">↺ Try Again</button>
+ 
+      <div class="divider">What others say</div>
+ 
+      <div class="rev-head">
+        <div class="r-emoji">🌟</div>
+        <h3>Loved by TTC Families</h3>
+        <p>Real reviews from students &amp; parents across Wardha</p>
+      </div>
+ 
+      <a href="https://g.page/r/CdUkswJ0ZulAEBE/review" target="_blank"
+        class="btn btn-lime" style="display:block;text-align:center;">
+        ✍️ Give Us a Review
+      </a>
+ 
+      <div style="margin-top:20px;">
+        <div class="famewall-embed"
+          data-src="https---maps-app-goo-gl-CCkEWRVgjbvHpQmLA"
+          data-format="grid"
+          style="width:100%;min-height:300px;">
+        </div>
+        <script type="text/javascript" src="https://embed.famewall.io/frame.js" defer></script>
+      </div>
+ 
+    </div>
+  </div>
+ 
+</div>
+ 
+<script>
+const subjectName = "English"
+const chapterName = "Combined"
+ 
+const quizData = [
+  /* ── Q1–Q5: Characters ── */
+  {
+    question: "What is Bill Bramble's role in the story?",
+    options: ["The uncle","The trainer","An American boxer","The father"],
+    correct: "The father",
+    explanation: "Bill Bramble is the father figure in the Bramble family."
+  },
+  {
+    question: "Who is Jane Bramble?",
+    options: ["The mother","The Bramble child","The trainer","The uncle"],
+    correct: "The mother",
+    explanation: "Jane Bramble is the mother in the Bramble family."
+  },
+  {
+    question: "What role does Percy Stokes play in the story?",
+    options: ["The father","An American boxer","The uncle","The trainer"],
+    correct: "The uncle",
+    explanation: "Percy Stokes is the uncle — a relative connected to the Bramble family."
+  },
+  {
+    question: "Who is Jerry Fisher in the story?",
+    options: ["The trainer","The uncle","The father","An American boxer"],
+    correct: "The trainer",
+    explanation: "Jerry Fisher serves as the trainer, responsible for coaching and preparing a boxer for competition."
+  },
+  {
+    question: "What is Murphy's role in the story?",
+    options: ["The trainer","The Bramble child","The uncle","An American boxer"],
+    correct: "An American boxer",
+    explanation: "Murphy is an American boxer and one of the key sporting figures in the story."
+  },
+ 
+  /* ── Q6–Q15: Boxing Idioms ── */
+  {
+    question: "Fast bowlers in the current Indian cricket team are highly respected for their _____.",
+    options: ["Low blow","On the ropes","Killer instinct","Saved by the bell"],
+    correct: "Killer instinct",
+    explanation: "\"Killer instinct\" refers to a fierce, ruthless determination to win. Originally a boxing term, it describes the bowlers' aggressive competitive drive."
+  },
+  {
+    question: "Shivani received wide public support before the election. Encouraged by this, she decided to _____.",
+    options: ["Throw in the towel","Throw her hat into the ring","Roll with the punches","Beat someone to the punch"],
+    correct: "Throw her hat into the ring",
+    explanation: "\"Throw one's hat into the ring\" means to officially enter a competition. The phrase originates from boxing, where throwing a hat into the ring signalled a challenge."
+  },
+  {
+    question: "A big loss has put Mr Kumar's business _____.",
+    options: ["Out for the count","Saved by the bell","On the ropes","In his corner"],
+    correct: "On the ropes",
+    explanation: "\"On the ropes\" describes someone in a desperate, struggling situation — derived from a boxer being pushed against the ring ropes under heavy attack."
+  },
+  {
+    question: "Despite a powerful enemy with many advantages, our soldiers won because they _____ and waited for the right moment to strike.",
+    options: ["Threw in the towel","Rolled with the punches","Beat to the punch","Were saved by the bell"],
+    correct: "Rolled with the punches",
+    explanation: "\"Roll with the punches\" means to adapt to difficulties — from the boxing technique of moving with a blow to reduce its impact."
+  },
+  {
+    question: "Mocking someone because of their skin colour is a _____.",
+    options: ["Killer instinct","Low blow","Throw in the towel","Out for the count"],
+    correct: "Low blow",
+    explanation: "\"Low blow\" refers to something unfair or cruel. In boxing, a low blow is an illegal punch aimed below the belt."
+  },
+  {
+    question: "Saira and Surbhi both wanted to be part of the basketball team. Saira _____ Surbhi _____ by playing better in the practice game.",
+    options: ["beat / to the punch","threw / in the towel","saved / by the bell","rolled / with the punches"],
+    correct: "beat / to the punch",
+    explanation: "\"Beat someone to the punch\" means to act faster and gain an advantage. Saira performed better first, securing her spot on the team."
+  },
+  {
+    question: "The wolves about to attack the children ran away at the sound of approaching people. The children's lives were _____.",
+    options: ["Out for the count","On the ropes","Saved by the bell","In their corner"],
+    correct: "Saved by the bell",
+    explanation: "\"Saved by the bell\" means to be rescued from a difficult situation at the last moment — from boxing, where the bell ends a round and temporarily saves a struggling fighter."
+  },
+  {
+    question: "Roshan had a long, tiring day at school. He was _____ as soon as he hit the bed.",
+    options: ["On the ropes","Saved by the bell","Out for the count","In his corner"],
+    correct: "Out for the count",
+    explanation: "\"Out for the count\" means deeply asleep or completely exhausted — from boxing, where a knocked-down fighter who cannot rise before a count of ten loses the bout."
+  },
+  {
+    question: "The farmer had the other villagers _____. This encouraged him to protest against the moneylender.",
+    options: ["On the ropes","In his corner","Out for the count","Saved by the bell"],
+    correct: "In his corner",
+    explanation: "\"In one's corner\" means having someone's support or backing — from boxing, where each fighter's team occupies a corner of the ring."
+  },
+  {
+    question: "The tennis player decided to _____ after struggling to play with his hurt ankle.",
+    options: ["Roll with the punches","Beat to the punch","Throw in the towel","Throw his hat into the ring"],
+    correct: "Throw in the towel",
+    explanation: "\"Throw in the towel\" means to give up or admit defeat — from boxing, where a trainer throws a towel into the ring to stop the fight."
+  },
+ 
+  /* ── Q16–Q30: Present Perfect & Present Perfect Continuous ── */
+  {
+    question: "The children _____ (go) to school after a long break.",
+    options: ["has gone","have been going","have gone","went"],
+    correct: "have gone",
+    explanation: "We say \"have gone\" because there is more than one child. When we talk about more than one person doing something that just finished, we use \"have.\" One person → \"has.\" More than one → \"have.\""
+  },
+  {
+    question: "Fatima _____ (sing) at many functions during the last three years.",
+    options: ["have sung","sang","has sung","has been singing"],
+    correct: "has sung",
+    explanation: "Fatima is just one person, so we use \"has.\" \"Sung\" is the special past form of \"sing.\" One person always gets \"has!\""
+  },
+  {
+    question: "Everyone in the family _____ (catch) a cold in this damp weather.",
+    options: ["have caught","caught","has been catching","has caught"],
+    correct: "has caught",
+    explanation: "\"Everyone\" may sound like many people, but in English it is treated like ONE person. So we use \"has,\" not \"have.\" Just like we say \"everyone is\" and not \"everyone are!\""
+  },
+  {
+    question: "Iris _____ (find) a unique sea-shell. She will show it to us tomorrow.",
+    options: ["found","has been finding","have found","has found"],
+    correct: "has found",
+    explanation: "Iris is one person, so we use \"has.\" She already found the shell — the action is done. When something just got done and we can still see the result, we use \"has + done.\""
+  },
+  {
+    question: "The doctors _____ (run) many tests on the patient. The results are yet to come.",
+    options: ["ran","has run","have run","have been running"],
+    correct: "have run",
+    explanation: "There are many doctors, so we use \"have.\" The tests are already done but the results are not out yet. So we use \"have run.\""
+  },
+  {
+    question: "Rohan _____ (plan) to visit Ladakh since he was ten years old.",
+    options: ["has planned","is planning","has been planning","have been planning"],
+    correct: "has been planning",
+    explanation: "Rohan is ONE person, so we use \"has.\" He started thinking about this trip when he was ten and is STILL thinking about it. When something started in the past and is still going on, we say \"has been + doing.\""
+  },
+  {
+    question: "The two old friends _____ (meet) each other every year since their graduation.",
+    options: ["are meeting","have been meeting","has been meeting","have met"],
+    correct: "have been meeting",
+    explanation: "There are TWO friends, so we use \"have.\" They started meeting after graduation and are still doing it every year. When an action keeps happening from the past to now, we say \"have been + doing.\""
+  },
+  {
+    question: "Mitali _____ (work) efficiently despite being ill.",
+    options: ["has been working","have been working","has worked","is working"],
+    correct: "has been working",
+    explanation: "Mitali is ONE person, so we use \"has.\" She started working well even while sick and is still doing it. The action is continuing, so we say \"has been working.\""
+  },
+  {
+    question: "'How _____ you _____ (do)?' Shahana asked her friend.",
+    options: ["have / been doing","has / been doing","have / done","did / do"],
+    correct: "have / been doing",
+    explanation: "\"You\" always uses \"have,\" never \"has.\" We say \"How have you been doing?\" — just like when you meet a friend and ask \"How have you been?\""
+  },
+  {
+    question: "The plants in the garden _____ (grow) at a fast pace. They will soon start bearing flowers.",
+    options: ["has been growing","are growing","have been growing","have grown"],
+    correct: "have been growing",
+    explanation: "There are MANY plants, so we use \"have.\" They started growing and are still growing right now. The action is still going on, so we say \"have been growing.\""
+  },
+  {
+    question: "Our family _____ (follow) this ritual for thirty years. However, my parents _____ (decide) to change the practice this year.",
+    options: [
+      "has been following / have decided",
+      "has followed / have been deciding",
+      "have been following / decided",
+      "followed / have decided"
+    ],
+    correct: "has been following / have decided",
+    explanation: "\"Our family\" is like ONE group, so we use \"has.\" The ritual kept going for 30 years — so \"has been following.\" Deciding is a one-time finished action — so \"have decided,\" not \"have been deciding.\""
+  },
+  {
+    question: "Adam _____ (think) of leaving the house because he _____ (hear) strange sounds at night for many days.",
+    options: [
+      "has been thinking / has heard",
+      "has thought / has been hearing",
+      "thought / heard",
+      "has thought / heard"
+    ],
+    correct: "has thought / has been hearing",
+    explanation: "Adam made up his mind — that's a finished thought → \"has thought.\" But hearing the sounds kept happening again and again and is still happening → \"has been hearing.\""
+  },
+  {
+    question: "Sai _____ (write) a letter to us about her new school. She says that she _____ (learn) many new things there.",
+    options: [
+      "has written / has been learning",
+      "has been writing / has learned",
+      "wrote / is learning",
+      "has written / learned"
+    ],
+    correct: "has written / has been learning",
+    explanation: "Sai already finished writing the letter — done! So \"has written.\" But learning at school is still going on every day — so \"has been learning.\""
+  },
+  {
+    question: "The students _____ (sit) at the new desks since yesterday. All the students _____ (get) their own lockers too.",
+    options: [
+      "have sat / have been getting",
+      "are sitting / got",
+      "have been sitting / have got",
+      "were sitting / have got"
+    ],
+    correct: "have been sitting / have got",
+    explanation: "The students started sitting at the new desks yesterday and are STILL sitting there → \"have been sitting.\" But getting the lockers is already done → \"have got.\""
+  },
+  {
+    question: "Salim's neighbours _____ (make) a lot of noise at night throughout the week. He _____ (complain) to them many times but to no avail.",
+    options: [
+      "have made / complained",
+      "were making / has complained",
+      "have been making / has complained",
+      "have been making / complained"
+    ],
+    correct: "have been making / has complained",
+    explanation: "The neighbours have been making noise every night this week and it's still going on → \"have been making.\" Salim complained many times, each a finished action → \"has complained.\""
+  },
+ 
+  /* ── Q31–Q33: Similes ── */
+  {
+    question: "Reyna can swim like _____.",
+    options: ["a bird","a fish","a dolphin","the wind"],
+    correct: "a fish",
+    explanation: "\"Swim like a fish\" is a well-established simile meaning someone is a very strong and natural swimmer."
+  },
+  {
+    question: "The box can be easily lifted because it is light like _____.",
+    options: ["cotton","air","a feather","a leaf"],
+    correct: "a feather",
+    explanation: "\"Light like a feather\" is a common simile for something extremely lightweight and easy to carry or lift."
+  },
+  {
+    question: "The players drew a line as straight as _____ in the middle of the field.",
+    options: ["an arrow","a ruler","a rod","a wire"],
+    correct: "an arrow",
+    explanation: "\"As straight as an arrow\" means perfectly direct and unwavering — just as an arrow in flight travels without deviation."
+  },
+ 
+  /* ── Q34–Q42: Ananse Story Comprehension & Vocabulary ── */
+  {
+    question: "Whom did Ananse tell that he was too ill to join for work?",
+    options: ["His niece","His nephew","His brother","His cousin"],
+    correct: "His nephew",
+    explanation: "The story clarifies that Ananse spoke to his nephew, not his niece."
+  },
+  {
+    question: "What did Ananse ask his relatives to put in the grave they dug?",
+    options: ["Gold and valuables","Cooking utensils","Books and tools","Food and water"],
+    correct: "Cooking utensils",
+    explanation: "Ananse asked his relatives to dig a grave and place cooking utensils inside it as part of his plan."
+  },
+  {
+    question: "What did Kwami place all around his field to catch the thief?",
+    options: ["Scarecrows","Traps and nets","Tar poles","Thorny bushes"],
+    correct: "Tar poles",
+    explanation: "Kwami placed tar poles — not scarecrows — strategically around his field to trap the thief."
+  },
+  {
+    question: "What did Ananse see standing in the middle of the field at night?",
+    options: ["A real child","A scarecrow","A child-like figure","A tar statue"],
+    correct: "A child-like figure",
+    explanation: "Ananse saw a child-like figure — likely the tar pole fashioned to resemble one — which was part of Kwami's trap."
+  },
+  {
+    question: "What did the tar do to Ananse when he touched the pole?",
+    options: ["Made him slip and fall","Made him stick to the pole","Burned his hands","Frightened him away"],
+    correct: "Made him stick to the pole",
+    explanation: "The tar made him stick to the wooden pole, trapping him and exposing his deceit the following morning."
+  },
+  {
+    question: "At whose request did the animals spare Ananse?",
+    options: ["His nephew's request","His niece's request","His brother's request","Kwami's request"],
+    correct: "His brother's request",
+    explanation: "The animals spared Ananse because of his brother's plea, not his nephew's."
+  },
+  {
+    question: "Which word from the Ananse story means \"to remove unwanted plants from the ground\"?",
+    options: ["Harvest","Weed","Prune","Cultivate"],
+    correct: "Weed",
+    explanation: "\"Weed\" means to remove unwanted plants from soil — one of the vocabulary words from the Ananse story."
+  },
+  {
+    question: "Which phrase from the Ananse story means \"to help in some work\"?",
+    options: ["Give a hand","Lend support","Pitch in","Work together"],
+    correct: "Give a hand",
+    explanation: "\"Give a hand\" means to assist or help someone with a task — the specific phrase used in the story."
+  },
+  {
+    question: "Which word from the Ananse story means \"strong and solid\"?",
+    options: ["Sturdy","Rigid","Dense","Resilient"],
+    correct: "Sturdy",
+    explanation: "\"Sturdy\" means strongly built and difficult to break — the vocabulary word from the story used to describe something durable."
+  },
+ 
+  /* ── Q43–Q48: Lie / Lay ── */
+  {
+    question: "Shagufta _____ on the grass and daydreamed.",
+    options: ["lied","lay","lain","laid"],
+    correct: "lay",
+    explanation: "\"Lie\" means to rest your body somewhere. In the past, \"lie\" becomes \"lay.\" Easy trick — lie → lay (past). Don't mix it up with \"lied,\" which means telling a lie!"
+  },
+  {
+    question: "You must _____ the bed carefully so that our guests are comfortable.",
+    options: ["lie","lain","lay","laid"],
+    correct: "lay",
+    explanation: "Here \"lay\" means to place or arrange something. \"Lay\" always needs an object — something that is being placed. Here the object is \"the bed.\""
+  },
+  {
+    question: "Our hen _____ very few eggs last year.",
+    options: ["lied","lay","laid","lain"],
+    correct: "laid",
+    explanation: "Hens \"lay\" eggs. This happened last year, so it is in the past. The past form of \"lay\" (to place or produce) is \"laid.\""
+  },
+  {
+    question: "'How long have you _____ here?' asked Roshan's mother.",
+    options: ["lied","lay","laid","lain"],
+    correct: "lain",
+    explanation: "\"Lie\" (to rest) has three forms — lie, lay, lain. When we use \"have\" or \"has,\" we need the third form, which is \"lain.\" So \"have lain\" means you have been resting here."
+  },
+  {
+    question: "The teacher said: 'You will be punished if you have _____ to me.'",
+    options: ["lay","lain","laid","lied"],
+    correct: "lied",
+    explanation: "\"Lied\" means telling something that is not true. This \"lie\" is completely different from the \"lie\" that means to rest. The past form of \"lie\" (telling an untruth) is simply \"lied.\""
+  },
+  {
+    question: "The athlete who wins the race will _____ claim to the beautiful trophy.",
+    options: ["lie","lain","lay","laid"],
+    correct: "lay",
+    explanation: "\"Lay claim to\" is a fixed phrase that means to say something belongs to you. It always uses \"lay\" — we never change this in the phrase."
+  },
+ 
+  /* ── Q49–Q53: Conditional Sentences ── */
+  {
+    question: "Every soldier will fight bravely _____.",
+    options: [
+      "if the commander was brave.",
+      "if the commander would lead from the front.",
+      "if the commander leads the army from the front.",
+      "if the commander had led the army."
+    ],
+    correct: "if the commander leads the army from the front.",
+    explanation: "This is a Type 1 conditional about something that can really happen. The rule — \"will\" in one part, simple present in the \"if\" part. Will fight → if leads!"
+  },
+  {
+    question: "The judge will punish the thief _____.",
+    options: [
+      "if he was found guilty.",
+      "if he is found guilty.",
+      "if he would be found guilty.",
+      "if he had been found guilty."
+    ],
+    correct: "if he is found guilty.",
+    explanation: "We have \"will\" in the main sentence, so the \"if\" part must use simple present. \"Is found\" is simple present. WILL + IF + simple present."
+  },
+  {
+    question: "_____ she will not win the scholarship.",
+    options: [
+      "If Chetna works harder,",
+      "If Chetna had worked harder,",
+      "If Chetna doesn't work harder,",
+      "Unless Chetna works harder,"
+    ],
+    correct: "If Chetna doesn't work harder,",
+    explanation: "The result is \"will not win\" — a negative result. So the \"if\" part must also show a negative condition — \"doesn't work harder.\" No hard work → no scholarship."
+  },
+  {
+    question: "If the scientists find a cure for the disease, _____.",
+    options: [
+      "many lives will have been saved.",
+      "many lives could be saved.",
+      "many lives can be saved.",
+      "many lives are being saved."
+    ],
+    correct: "many lives can be saved.",
+    explanation: "The \"if\" part uses simple present (\"find\"), so the result part uses \"can\" to show what is possible. \"Can be saved\" means it is possible to save lives."
+  },
+  {
+    question: "My friends are going to visit the book fair _____.",
+    options: [
+      "if they get a short leave from work.",
+      "if they had got leave from work.",
+      "if they would get leave from work.",
+      "if they were getting leave from work."
+    ],
+    correct: "if they get a short leave from work.",
+    explanation: "\"Are going to visit\" talks about something that will really happen soon. So the \"if\" part must use simple present — \"get.\" Going to visit → if they get!"
+  },
+ 
+  /* ── Q54–Q57: Word Forms ── */
+  {
+    question: "How would you rewrite \"Jasmine asked Rajan many questions inquisitively\" using the adjective form?",
+    options: [
+      "Jasmine's inquisitiveness made her ask Rajan many questions.",
+      "Jasmine was inquisitive when she asked Rajan many questions.",
+      "Jasmine asked Rajan many questions with inquisition.",
+      "Jasmine had been inquisitively asking Rajan many questions."
+    ],
+    correct: "Jasmine was inquisitive when she asked Rajan many questions.",
+    explanation: "The adjective \"inquisitive\" replaces the adverb \"inquisitively\" by being used as a describing word (\"was inquisitive\") to describe Jasmine's character while asking questions."
+  },
+  {
+    question: "How would you rewrite \"The ceramic pot Saroj made was shaped in a creative manner\" using the adverb form?",
+    options: [
+      "The ceramic pot showed Saroj's creativity.",
+      "Saroj made the ceramic pot with creative design.",
+      "The ceramic pot Saroj made was shaped creatively.",
+      "Saroj was creative in making the ceramic pot."
+    ],
+    correct: "The ceramic pot Saroj made was shaped creatively.",
+    explanation: "\"Creatively\" is the adverb form of \"creative.\" It directly replaces the phrase \"in a creative manner,\" which also modifies the verb \"shaped.\""
+  },
+  {
+    question: "Which sentence correctly rewrites \"Jacob has experience in creating bonsai\" using the adjective form?",
+    options: [
+      "Jacob's experience of creating bonsai is well known.",
+      "Jacob is experienced in creating bonsai.",
+      "Jacob experientially creates bonsai.",
+      "Jacob has been experiencing bonsai creation."
+    ],
+    correct: "Jacob is experienced in creating bonsai.",
+    explanation: "\"Experienced\" is the adjective form of the noun \"experience.\" The sentence is rewritten using \"is experienced\" to describe Jacob's quality or attribute."
+  },
+  {
+    question: "How would you rewrite \"The children were enthusiastic about creating bonsai\" using the noun form?",
+    options: [
+      "The children enthusiastically created bonsai.",
+      "The children showed great enthusiasm about creating bonsai.",
+      "Enthusiasm was seen in the children creating bonsai.",
+      "The children's enthusiastic nature showed in their bonsai."
+    ],
+    correct: "The children showed great enthusiasm about creating bonsai.",
+    explanation: "\"Enthusiasm\" is the noun form of the adjective \"enthusiastic.\" The rewritten sentence uses \"showed great enthusiasm\" in place of \"were enthusiastic.\""
+  },
+ 
+  /* ── Q58–Q59: Voice ── */
+  {
+    question: "What is the passive form of \"The king punished the thief\"?",
+    options: [
+      "The king was punished by the thief.",
+      "The thief was being punished by the king.",
+      "The thief was punished by the king.",
+      "The thief has been punished by the king."
+    ],
+    correct: "The thief was punished by the king.",
+    explanation: "In passive, the one RECEIVING the action comes first. The thief received the punishment → \"the thief\" comes first. We add \"was\" because it happened in the past."
+  },
+  {
+    question: "What is the passive form of \"The old man visits that park every Sunday\"?",
+    options: [
+      "That park has been visited by the old man every Sunday.",
+      "That park is visited by the old man every Sunday.",
+      "That park was visited by the old man every Sunday.",
+      "That park is being visited by the old man every Sunday."
+    ],
+    correct: "That park is visited by the old man every Sunday.",
+    explanation: "The park receives the visit, so it comes first. \"Visits\" happens every Sunday — a present habit. In passive, present tense \"visits\" becomes \"is visited.\""
+  },
+ 
+  /* ── Q60: TTC ── */
+  {
+    question: "What does \"TTC\" stand for in the context of Wardha, Maharashtra?",
+    options: [
+      "The Teaching Centre",
+      "Tushar Tuition Classes",
+      "Total Training Centre",
+      "Teachers' Training College"
+    ],
+    correct: "Tushar Tuition Classes",
+    explanation: "TTC bole to Tushar Tuition Classes 😏"
+  }
+]
+ 
+let username = localStorage.getItem("ttc_name") || ""
+let questions = [], index = 0, score = 0
+const letters = ["A","B","C","D"]
+ 
+if (username) document.getElementById("username").value = username
+ 
+document.getElementById("username").addEventListener("keydown", e => {
+  if (e.key === "Enter") startWelcome()
+})
+ 
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5) }
+ 
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"))
+  const el = document.getElementById(id)
+  el.classList.remove("active")
+  void el.offsetWidth
+  el.classList.add("active")
+}
+ 
+function startWelcome() {
+  username = document.getElementById("username").value.trim()
+  if (!username) {
+    const inp = document.getElementById("username")
+    inp.style.borderColor = "var(--pink)"
+    inp.style.boxShadow = "3px 3px 0 var(--pink)"
+    inp.placeholder = "Please enter your name! 👆"
+    inp.focus()
+    return
+  }
+  localStorage.setItem("ttc_name", username)
+  document.getElementById("welcomeText").innerText = "Let's go, " + username + "!"
+  show("welcomeScreen")
+}
+ 
+function startQuiz() {
+  questions = shuffle(quizData)
+  index = 0; score = 0
+  show("quizScreen")
+  loadQuestion()
+}
+ 
+function loadQuestion() {
+  const q = questions[index]
+  const opts = shuffle([...q.options])
+ 
+  document.getElementById("qCounter").innerText = `Q ${index+1} / ${questions.length}`
+  document.getElementById("qScore").innerText = `Score: ${score}`
+  document.getElementById("progressBar").style.width = ((index / questions.length) * 100) + "%"
+  document.getElementById("question").innerText = q.question
+ 
+  const container = document.getElementById("options")
+  container.innerHTML = ""
+  opts.forEach((opt, i) => {
+    const div = document.createElement("div")
+    div.className = "option"
+    div.innerHTML = `<span class="option-letter">${letters[i]}</span><span class="opt-text">${opt}</span>`
+    div.onclick = () => selectOption(div, opt, q)
+    container.appendChild(div)
+  })
+ 
+  document.getElementById("explBox").classList.remove("show")
+  document.getElementById("explText").innerText = ""
+  document.getElementById("nextBtn").classList.add("hidden")
+}
+ 
+function selectOption(el, opt, q) {
+  document.querySelectorAll(".option").forEach(o => o.onclick = null)
+ 
+  if (opt === q.correct) {
+    el.classList.add("correct")
+    score++
+    confetti({
+      particleCount: 100, spread: 70, origin: { y: 0.55 },
+      colors: ["#4361EE","#C8FF00","#FF3D8A","#FF6B35","#ffffff"]
+    })
+  } else {
+    el.classList.add("wrong")
+    document.querySelectorAll(".option").forEach(o => {
+      if (o.querySelector(".opt-text")?.innerText.trim() === q.correct) o.classList.add("correct")
+    })
+  }
+ 
+  document.getElementById("explText").innerText = q.explanation
+  document.getElementById("explBox").classList.add("show")
+  document.getElementById("qScore").innerText = `Score: ${score}`
+  document.getElementById("nextBtn").classList.remove("hidden")
+}
+ 
+function nextQuestion() {
+  index++
+  if (index >= questions.length) { showResult(); return }
+  loadQuestion()
+}
+ 
+function showResult() {
+  show("resultScreen")
+  const total = questions.length
+  const pct = Math.round((score / total) * 100)
+ 
+  document.getElementById("scoreNum").innerText = score
+  document.getElementById("scoreDenom").innerText = `/${total}`
+  document.getElementById("scorePct").innerText = pct + "%"
+ 
+  let emoji, title, msg, chipText, pctBg
+ 
+  if (pct >= 90) {
+    emoji = "🔥"; title = "Absolutely Smashed It!"; pctBg = "#EAFFDA"
+    msg = "Perfect! Outstanding performance, " + username + ". Top of the class!"
+    chipText = "✦ Outstanding"
+  } else if (pct >= 75) {
+    emoji = "💪"; title = "Really Well Done!"; pctBg = "#E0F0FF"
+    msg = "Strong performance, " + username + "! A little more practice and you'll be perfect."
+    chipText = "✦ Well Done"
+  } else if (pct >= 50) {
+    emoji = "📚"; title = "Good Effort!"; pctBg = "#FFF8DC"
+    msg = "You're on the right track, " + username + ". Keep revising and you'll ace it!"
+    chipText = "✦ Keep Going"
+  } else {
+    emoji = "🧐"; title = "Time to Revise!"; pctBg = "#FFEAEA"
+    msg = "Don't worry, " + username + " — go through the chapters once more and try again!"
+    chipText = "✦ Try Again"
+  }
+ 
+  document.getElementById("fbEmoji").innerText = emoji
+  document.getElementById("fbTitle").innerText = title
+  document.getElementById("fbMsg").innerText = msg
+  document.getElementById("resultChip").innerText = chipText
+  document.getElementById("scorePct").style.background = pctBg
+ 
+  confetti({
+    particleCount: 180, spread: 110, origin: { y: 0.45 },
+    colors: ["#4361EE","#C8FF00","#FF3D8A","#FF6B35","#ffffff"]
+  })
+}
+ 
+function shareWhatsApp() {
+  const msg =
+`🎓 *TTC Quiz Result*
+ 
+👤 *Student:* ${username}
+📘 *Subject:* ${subjectName}
+📖 *Chapter:* ${chapterName}
+🏆 *Score:* ${score}/${questions.length}
+ 
+_Tushar Tuition Classes, Wardha_ 📚`
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg))
+}
+ 
+function restartQuiz() { location.reload() }
+ 
+document.getElementById("ratingBtn").addEventListener("click", function () {
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("span")
+    s.className = "sburst"
+    s.innerText = ["★","✦","●","▲"][Math.floor(Math.random()*4)]
+    s.style.color = ["#C8FF00","#FF6B35","#4361EE","#FF3D8A"][Math.floor(Math.random()*4)]
+    s.style.setProperty("--bx", (Math.random()*160-80)+"px")
+    s.style.setProperty("--by", (Math.random()*-150)+"px")
+    s.style.left = (35 + Math.random()*30) + "%"
+    s.style.top = "50%"
+    this.appendChild(s)
+    setTimeout(() => s.remove(), 750)
+  }
+  setTimeout(() => window.open("https://g.page/r/CdUkswJ0ZulAEBE/review"), 320)
+})
+</script>
+ 
+</body>
+</html>
